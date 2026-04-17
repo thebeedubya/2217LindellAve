@@ -1,0 +1,31 @@
+name: Verify OpenWeather API key
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/verify-openweather-api-ekIR2
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call OpenWeatherMap
+        run: |
+          set -e
+          KEY="dd3f3ea12889d73b7ea28f51924a4b2f"
+          STATUS=$(curl -s -o /tmp/body.txt -w "%{http_code}" \
+            "https://api.openweathermap.org/data/2.5/weather?q=London&appid=$KEY")
+          echo "HTTP status: $STATUS"
+          echo "Response body:"
+          cat /tmp/body.txt
+          echo
+          if [ "$STATUS" = "200" ]; then
+            echo "RESULT: API key is VALID"
+          elif [ "$STATUS" = "401" ]; then
+            echo "RESULT: API key is INVALID or not yet activated"
+            exit 1
+          else
+            echo "RESULT: Unexpected response"
+            exit 1
+          fi
